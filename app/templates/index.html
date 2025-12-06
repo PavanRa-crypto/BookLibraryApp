@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="text-center mt-5 pt-5">
+
+  <!-- Title -->
+  <h1 class="fw-bold text-gradient display-4 mb-3">
+    Welcome to Book Library App
+  </h1>
+
+  <!-- Subtitle -->
+  <p class="lead mb-5 text-light opacity-75">
+    Search books instantly and organize your personal library with a clean, smart interface designed for easy reading management.
+</p>
+
+  <!-- Search Form -->
+  <form method="get" action="{{ url_for('main.search') }}" class="d-flex justify-content-center">
+    <input 
+      type="text" 
+      name="query" 
+      class="form-control w-50 me-2"
+      placeholder="Search by title, author, or ISBN..."
+      required
+    >
+    <button type="submit" class="btn btn-primary px-4">
+      Search Books
+    </button>
+  </form>
+
+</div>
+
+{% endblock %}

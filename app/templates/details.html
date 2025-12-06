@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="container mt-5">
+
+    <div class="book-details-card text-center p-4">
+
+        <!-- Book Cover -->
+        <img 
+            src="{{ book.volumeInfo.imageLinks.thumbnail 
+                    if book.volumeInfo.imageLinks 
+                    else url_for('static', filename='book-cover.png') }}"
+            alt="Book Cover" 
+            class="details-cover"
+        >
+
+        <!-- Title -->
+        <h2 class="mt-3 text-gradient">{{ book.volumeInfo.title or "Untitled Book" }}</h2>
+
+        <!-- Authors -->
+        <p><strong>Authors:</strong> 
+            {{ book.volumeInfo.authors|join(', ') if book.volumeInfo.authors else "Unknown Author" }}
+        </p>
+
+        <!-- Published Date -->
+        <p><strong>Published:</strong> 
+            {{ book.volumeInfo.publishedDate if book.volumeInfo.publishedDate else "N/A" }}
+        </p>
+
+        <!-- Categories -->
+        <p><strong>Categories:</strong> 
+            {{ book.volumeInfo.categories|join(', ') if book.volumeInfo.categories else "N/A" }}
+        </p>
+
+        <!-- Description -->
+        <p><strong>Description:</strong><br>
+            {{ book.volumeInfo.description|safe if book.volumeInfo.description else "No description available." }}
+        </p>
+
+        <!-- Actions -->
+        <div class="book-actions mt-4">
+
+            {% if not in_library %}
+                <a class="btn btn-primary" 
+                   href="{{ url_for('main.add_to_library', book_id=book.id) }}">
+                    Add to Library
+                </a>
+
+            {% else %}
+                {% if read_status %}
+                    <a class="btn btn-warning" 
+                       href="{{ url_for('main.mark_read_unread', book_id=book.id, read='false') }}">
+                        Mark as Unread
+                    </a>
+                {% else %}
+                    <a class="btn btn-success" 
+                       href="{{ url_for('main.mark_read_unread', book_id=book.id, read='true') }}">
+                        Mark as Read
+                    </a>
+                {% endif %}
+
+                <a class="btn btn-danger" 
+                   href="{{ url_for('main.remove_from_library', book_id=book.id) }}">
+                    Remove from Library
+                </a>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

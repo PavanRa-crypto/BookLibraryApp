@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="text-center mt-5">
+
+    <h2 class="fw-bold text-gradient mb-4">My Library</h2>
+
+    <div class="library-summary text-light mb-4">
+        <p>Total Books: <strong>{{ total_books }}</strong></p>
+        <p>Books Read: <strong>{{ read_count }}</strong></p>
+
+        <div class="d-flex justify-content-center gap-2 mt-3">
+            <a href="{{ url_for('main.library', sort='read') }}" 
+               class="btn btn-primary {% if sort == 'read' %}active{% endif %}">
+               Sort by Read
+            </a>
+
+            <a href="{{ url_for('main.library', sort='unread') }}" 
+               class="btn btn-primary {% if sort == 'unread' %}active{% endif %}">
+               Sort by Unread
+            </a>
+
+            <a href="{{ url_for('main.library') }}" 
+               class="btn btn-secondary {% if not sort %}active{% endif %}">
+               Default
+            </a>
+        </div>
+    </div>
+
+    {% if books|length == 0 %}
+        <p class="text-light mt-4">
+            Your library is empty. Start adding books from the 
+            <a href="{{ url_for('main.search') }}" class="text-gradient">search page</a>!
+        </p>
+    {% endif %}
+
+</div>
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+
+        {% for book in books %}
+        <div class="col-md-3 mb-4">
+            <div class="card hover-zoom">
+
+                <img src="{{ 
+                    book.volumeInfo.imageLinks.thumbnail 
+                    if book.volumeInfo.imageLinks 
+                    else url_for('static', filename='book-cover.png') 
+                }}" 
+                class="card-img-top" alt="Book Cover">
+
+                <div class="card-body text-center">
+
+                    <h5 class="card-title">{{ book.volumeInfo.title }}</h5>
+                    <p class="card-text text-muted">
+                        {{ book.volumeInfo.authors|join(', ') if book.volumeInfo.authors else "Unknown Author" }}
+                    </p>
+
+                    <p class="mt-2">
+                        Status: 
+                        <span class="badge {% if book.read %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                            {% if book.read %}Read{% else %}Unread{% endif %}
+                        </span>
+                    </p>
+
+                    <div class="d-flex flex-column gap-2 mt-3">
+
+                        {% if book.read %}
+                            <a class="btn btn-outline-light"
+                               href="{{ url_for('main.mark_read_unread', book_id=book.id, read='false') }}">
+                                Mark as Unread
+                            </a>
+                        {% else %}
+                            <a class="btn btn-outline-light"
+                               href="{{ url_for('main.mark_read_unread', book_id=book.id, read='true') }}">
+                                Mark as Read
+                            </a>
+                        {% endif %}
+
+                        <a class="btn btn-danger"
+                           href="{{ url_for('main.remove_from_library', book_id=book.id) }}">
+                           Remove
+                        </a>
+
+                        <a class="btn btn-primary"
+                           href="{{ url_for('main.book_detail', book_id=book.id) }}">
+                           Details
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+    </div>
+</div>
+
+{% endblock %}
